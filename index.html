@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acoplo de desequilibrios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .slider-row {
+            margin: 15px 0;
+        }
+
+        .slider-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .slider-row input[type=range] {
+            width: 100%;
+        }
+
+        .slider-value {
+            font-size: 14px;
+            text-align: right;
+            margin-top: 3px;
+            color: #555;
+        }
+
+        .display {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .display-label {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .display-value {
+            font-family: "Courier New", monospace;
+            font-size: 36px;
+            background: #000;
+            color: #00ff00;
+            padding: 10px 20px;
+            border-radius: 6px;
+            display: inline-block;
+            min-width: 140px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Simulador de Indicadores</h1>
+
+    <div class="slider-row">
+        <label for="slider1">Desequilibrio estrategia largos/cortos (100-> solo largos, 0 -> solo cortos)</label>
+        <input type="range" id="slider1" min="0" max="100" value="50">
+        <div class="slider-value">Valor: <span id="value1">50</span></div>
+    </div>
+
+    <div class="slider-row">
+        <label for="slider2">Desequilibrio serie temporal alcista/bajista (100 -> solo alcista, 0 -> solo bajista)</label>
+        <input type="range" id="slider2" min="0" max="100" value="50">
+        <div class="slider-value">Valor: <span id="value2">50</span></div>
+    </div>
+
+    <div class="display">
+        <div class="display-label">Match de desequilibrios</div>
+        <div class="display-value" id="resultDisplay">100.00</div>
+    </div>
+</div>
+
+<script>
+    const slider1 = document.getElementById('slider1');
+    const slider2 = document.getElementById('slider2');
+    const value1Span = document.getElementById('value1');
+    const value2Span = document.getElementById('value2');
+    const resultDisplay = document.getElementById('resultDisplay');
+
+    function update() {
+        const v1 = Number(slider1.value);
+        const v2 = Number(slider2.value);
+
+        value1Span.textContent = v1;
+        value2Span.textContent = v2;
+
+        // Desviaciones respecto a 50
+        const x1 = v1 - 50;
+        const x2 = v2 - 50;
+
+        const d1 = Math.abs(x1);
+        const d2 = Math.abs(x2);
+
+        let result = 0;
+
+        // Caso A: si uno es cero → resultado = 0
+        if (d1 === 0 || d2 === 0) {
+            result = 0;
+        }
+        // Caso B: mismo signo → suma positiva
+        else if ((x1 > 0 && x2 > 0) || (x1 < 0 && x2 < 0)) {
+            result = d1 + d2;
+        }
+        // Caso C: signos contrarios → resultado negativo = -max
+        else {
+            result = -(d1 + d2);
+        }
+
+        resultDisplay.textContent = result.toFixed(2);
+    }
+
+
+    slider1.addEventListener('input', update);
+    slider2.addEventListener('input', update);
+
+    // Inicializar al cargar la página
+    update();
+</script>
+</body>
+</html>
+
